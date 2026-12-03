@@ -1,0 +1,3 @@
+# 画面の試験(egui_kittest + wgpu)は、同じプロセスで並べて描くと落ちる(0xc0000005)ので、試験を1つずつ走らせる
+[env]
+RUST_TEST_THREADS = "1"

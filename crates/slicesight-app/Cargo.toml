@@ -1,0 +1,28 @@
+[package]
+name = "slicesight-app"
+description = "SliceSight の画面(eframe / egui)と保存"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "slice-sight"
+path = "src/main.rs"
+
+[dependencies]
+slicesight-core = { version = "0.1.0", path = "../slicesight-core" }
+slicesight-win = { version = "0.1.0", path = "../slicesight-win" }
+# 既定の機能は切る: default_fonts(OFL)と clipboard(arboard → BSL-1.0)を引かない。フォントは Windows の物を読む(D-20)
+eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "system_fonts", "wgpu"] }
+egui_plot = "0.38.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+egui_kittest = { version = "0.37", features = ["wgpu", "snapshot"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+
+[build-dependencies]
+winresource = "0.1.34"
