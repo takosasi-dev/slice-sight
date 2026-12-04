@@ -2814,9 +2814,9 @@ SOFTWARE.
 
 Used by:
 
-- slicesight-app 0.1.0
-- slicesight-core 0.1.0
-- slicesight-win 0.1.0
+- slicesight-app 0.2.0
+- slicesight-core 0.2.0
+- slicesight-win 0.2.0
 - accesskit 0.25.2
 - accesskit_consumer 0.39.2
 - accesskit_windows 0.35.2

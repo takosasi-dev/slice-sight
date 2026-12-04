@@ -94,7 +94,7 @@ fn type_name(p: &Partition) -> String {
         let n = match g.as_str() {
             gpt::EFI => "EFI システム",
             gpt::MSR => "Microsoft 予約(MSR)",
-            gpt::BASIC_DATA => "Basic data",
+            gpt::BASIC_DATA => "データ用 (Basic data)",
             gpt::RECOVERY => "回復",
             gpt::LDM_METADATA => "LDM メタデータ",
             gpt::LDM_DATA => "LDM データ",
@@ -116,6 +116,17 @@ fn type_name(p: &Partition) -> String {
             format!("MBR {n}({m})")
         }
         None => "不明".into(),
+    }
+}
+
+/// 操作のボタンにマウスを乗せた時の説明(初めての人向け)
+fn op_help(op: OpKind) -> &'static str {
+    match op {
+        OpKind::Label => "ボリュームの名前を変えます。中のファイルには影響しません。",
+        OpKind::Letter => "C: や D: などの文字を変えます。その文字を覚えているショートカットやアプリが、ファイルを見つけられなくなることがあります。",
+        OpKind::Shrink => "パーティションを小さくして、後ろに未割り当てを作ります。中のファイルは残ります。",
+        OpKind::Extend => "すぐ後ろの未割り当てを取り込んで、パーティションを大きくします。中のファイルは残ります。",
+        OpKind::Create => "未割り当てに、新しい空のパーティションを作ります。",
     }
 }
 
@@ -289,7 +300,7 @@ impl Page {
         let mut open = None;
         ui.horizontal(|ui| {
             for (op, r) in &reasons {
-                if ui.add_enabled(r.is_empty() && self.dialog.is_none(), egui::Button::new(texts::op_name(*op))).clicked() {
+                if ui.add_enabled(r.is_empty() && self.dialog.is_none(), egui::Button::new(texts::op_name(*op))).on_hover_text(op_help(*op)).on_disabled_hover_text(op_help(*op)).clicked() {
                     open = Some(*op);
                 }
             }
@@ -356,7 +367,7 @@ impl Page {
                 ("ファイルシステム", vol.map(|v| v.file_system.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| "なし".into())),
                 ("文字", letter_text(p.drive_letter)),
                 ("ラベル", vol.map(|v| v.label.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| "なし".into())),
-                ("状態の印", flags(p)),
+                ("状態", flags(p)),
             ]
         } else if let Some(f) = free {
             ui.label(RichText::new("選択: 未割り当て領域").strong());
@@ -367,7 +378,12 @@ impl Page {
         };
         egui::Grid::new("b_detail").num_columns(4).spacing([16.0, 4.0]).show(ui, |ui| {
             for (i, (k, v)) in rows.iter().enumerate() {
-                ui.label(RichText::new(*k).color(theme::palette(ui).unknown));
+                let w = match *k {
+                    "文字" => "ドライブ文字",
+                    "サイズ" => "GiB・MiB",
+                    other => other,
+                };
+                widgets::term(ui, RichText::new(*k).color(theme::palette(ui).unknown), w);
                 ui.monospace(v);
                 if i % 2 == 1 {
                     ui.end_row();

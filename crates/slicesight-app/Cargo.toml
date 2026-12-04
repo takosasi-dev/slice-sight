@@ -12,8 +12,8 @@ name = "slice-sight"
 path = "src/main.rs"
 
 [dependencies]
-slicesight-core = { version = "0.1.0", path = "../slicesight-core" }
-slicesight-win = { version = "0.1.0", path = "../slicesight-win" }
+slicesight-core = { version = "0.2.0", path = "../slicesight-core" }
+slicesight-win = { version = "0.2.0", path = "../slicesight-win" }
 # 既定の機能は切る: default_fonts(OFL)と clipboard(arboard → BSL-1.0)を引かない。フォントは Windows の物を読む(D-20)
 eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "system_fonts", "wgpu"] }
 egui_plot = "0.38.0"

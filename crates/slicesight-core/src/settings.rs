@@ -45,6 +45,10 @@ pub struct Settings {
     pub clean_age_days: u32,
     pub theme: Theme,
     pub clean_selected: CleanSelected,
+    /// 各タブの上に、そのタブの説明を1行出す
+    pub show_hints: bool,
+    /// 使い方の案内を一度出した(初回だけ自動で開く)
+    pub guide_seen: bool,
 }
 
 impl Default for Settings {
@@ -57,6 +61,8 @@ impl Default for Settings {
             clean_age_days: 7,
             theme: Theme::System,
             clean_selected: CleanSelected::default(),
+            show_hints: true,
+            guide_seen: false,
         }
     }
 }

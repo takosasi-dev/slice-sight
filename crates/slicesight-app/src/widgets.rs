@@ -113,7 +113,13 @@ pub fn layout_bar(ui: &mut Ui, items: &[BarItem], height: f32, dashed: bool) -> 
                 }
             }
         }
-        let resp = resp.on_hover_text(format!("{}  {}  {}", item.title, item.sub, units::size(item.size)));
+        let mut tip = format!("{}  {}  {}", item.title, item.sub, units::size(item.size));
+        let e = slicesight_core::glossary::explain(&item.title);
+        if !e.is_empty() {
+            tip.push('\n');
+            tip.push_str(e);
+        }
+        let resp = resp.on_hover_text(tip);
         if resp.clicked() {
             clicked = Some(i);
         }
@@ -145,4 +151,22 @@ pub fn heading(ui: &mut Ui, text: impl Into<String>) {
 pub fn weak(ui: &mut Ui, text: impl Into<String>) {
     let c: Color32 = theme::palette(ui).unknown;
     ui.label(egui::RichText::new(text).color(c));
+}
+
+/// タブの上の1行の説明(弱い色の帯)
+pub fn hint(ui: &mut Ui, text: &str) {
+    let p = theme::palette(ui);
+    egui::Frame::new().fill(p.band_info).corner_radius(4).inner_margin(egui::Margin::symmetric(8, 4)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.label(text);
+    });
+}
+
+/// 用語集に説明のある言葉。下線を引き、マウスを乗せると説明を出す(表に無い言葉はふつうの文字)
+pub fn term(ui: &mut Ui, text: egui::RichText, word: &str) -> egui::Response {
+    let e = slicesight_core::glossary::explain(word);
+    if e.is_empty() {
+        return ui.label(text);
+    }
+    ui.label(text.underline()).on_hover_cursor(egui::CursorIcon::Help).on_hover_text(e)
 }

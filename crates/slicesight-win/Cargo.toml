@@ -8,7 +8,7 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
-slicesight-core = { version = "0.1.0", path = "../slicesight-core" }
+slicesight-core = { version = "0.2.0", path = "../slicesight-core" }
 wmi = { version = "0.18.4", default-features = false }
 serde = { version = "1", features = ["derive"] }
 

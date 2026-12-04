@@ -94,6 +94,10 @@ impl Page {
                     dirty |= ui.radio_value(&mut s.theme, v, t).changed();
                 }
             });
+            dirty |= ui.checkbox(&mut s.show_hints, "各タブの上に、そのタブの説明を出す").changed();
+            if ui.button("使い方の案内をもう一度見る").clicked() {
+                sh.open_guide = true;
+            }
         });
         ui.add_space(theme::SECTION);
 

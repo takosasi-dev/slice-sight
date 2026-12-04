@@ -113,6 +113,7 @@ pub fn run() -> ExitCode {
                 open_partition: None,
                 demo: false,
                 now_unix: store::now_unix(),
+                open_guide: false,
             };
             if let Some(name) = loaded.broken {
                 store::warn("settings", "broken=renamed");
@@ -122,6 +123,12 @@ pub fn run() -> ExitCode {
                     text: format!("設定のファイルが読めなかったため、既定の設定で起動しました(元のファイルは {name} として残しています)。"),
                     closable: true,
                 });
+            }
+            // 初回だけ使い方の案内を開く。印は開いた時に付けて保存する(途中で管理者として再起動しても、もう一度は開かない)
+            if !sh.settings.guide_seen {
+                sh.settings.guide_seen = true;
+                sh.settings_dirty = true;
+                sh.open_guide = true;
             }
             let mut st = State::new(sh);
             st.font_missing = !font_ok;

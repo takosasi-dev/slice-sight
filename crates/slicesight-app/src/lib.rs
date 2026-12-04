@@ -5,6 +5,7 @@
 
 pub mod app;
 pub mod fonts;
+pub mod guide;
 pub mod record;
 pub mod shell;
 pub mod store;

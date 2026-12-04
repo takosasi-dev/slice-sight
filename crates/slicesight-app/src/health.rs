@@ -69,6 +69,12 @@ impl Page {
     }
 }
 
+/// 判定の4つの意味(「判定:」にマウスを乗せると出る)
+const VERDICT_HELP: &str = "良好: 問題は見つかっていません。
+注意: すぐ壊れるわけではありませんが、バックアップを確かめてください。
+警告: 故障が近いおそれがあります。早めに大事なファイルを別の場所へ写してください。
+不明: 判定に使える値を取れませんでした(故障という意味ではありません)。";
+
 fn badge(ui: &mut Ui, v: Verdict) {
     let pal = theme::palette(ui);
     let c = match v {
@@ -85,11 +91,11 @@ fn badge(ui: &mut Ui, v: Verdict) {
 fn disk(ui: &mut Ui, p: &PhysicalDisk) {
     let j = health_rules::judge(p);
     ui.horizontal(|ui| {
-        widgets::heading(ui, format!("物理ディスク {}", p.device_id));
+        widgets::term(ui, RichText::new(format!("物理ディスク {}", p.device_id)).size(theme::HEADING).strong(), "ディスク");
         ui.add_space(theme::GAP);
         ui.label(&p.friendly_name);
         ui.add_space(theme::SECTION);
-        ui.label("判定:");
+        ui.label("判定:").on_hover_text(VERDICT_HELP);
         badge(ui, j.verdict);
         if j.verdict == Verdict::Unknown {
             widgets::weak(ui, "判定に使える値を取得できませんでした");
@@ -97,18 +103,18 @@ fn disk(ui: &mut Ui, p: &PhysicalDisk) {
     });
     let r = &p.reliability;
     egui::Grid::new(("health", &p.device_id)).num_columns(4).spacing([16.0, 4.0]).min_col_width(150.0).show(ui, |ui| {
-        let pair =|ui: &mut Ui, k: &str, v: String| {
-            widgets::weak(ui, k);
+        let pair = |ui: &mut Ui, k: &str, v: String| {
+            widgets::term(ui, RichText::new(k).color(theme::palette(ui).unknown), k);
             ui.label(v);
         };
         pair(ui, "種類", media_name(p.media_type).into());
-        pair(ui, "バス", bus_name(p.bus).into());
+        pair(ui, "接続", bus_name(p.bus).into());
         ui.end_row();
         pair(ui, "容量", units::size(p.size));
         pair(ui, "ファームウェア", p.firmware.clone());
         ui.end_row();
-        pair(ui, "HealthStatus", health_rules::health_status_name(p.health_status));
-        pair(ui, "OperationalStatus", health_rules::operational_status_text(&p.operational_status).unwrap_or_else(|| Unavailable::NoValue.text().into()));
+        pair(ui, "Windows の判定", health_rules::health_status_text(p.health_status));
+        pair(ui, "動作の状態", health_rules::operational_status_text(&p.operational_status).unwrap_or_else(|| Unavailable::NoValue.text().into()));
         ui.end_row();
         pair(ui, "温度", val(r, health_rules::temperature, |t| format!("{t} ℃")));
         pair(ui, "温度の上限", val(r, |x| x.temperature_max, |t| format!("{t} ℃")));

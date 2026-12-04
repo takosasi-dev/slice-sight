@@ -319,7 +319,7 @@ impl Page {
         }
         ui.add_space(theme::GAP);
         ui.horizontal(|ui| {
-            for (v, name) in [(View::Tree, "ツリー"), (View::Treemap, "treemap"), (View::Big, "大きなファイル")] {
+            for (v, name) in [(View::Tree, "ツリー"), (View::Treemap, "四角の図"), (View::Big, "大きなファイル")] {
                 if ui.add(egui::Button::selectable(self.view == v, name)).clicked() {
                     self.view = v;
                     self.sel = None;

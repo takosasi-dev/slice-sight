@@ -6,7 +6,7 @@ use crate::app::{Shared, Tab};
 use crate::theme;
 use crate::widgets;
 use eframe::egui;
-use egui::Ui;
+use egui::{RichText, Ui};
 use slicesight_core::layout::disk_layout;
 use slicesight_core::model::{Disk, Snapshot, VolumeSpace, bus_name, style_name};
 use slicesight_core::units;
@@ -104,13 +104,13 @@ impl Page {
 
     fn disk(&mut self, sh: &mut Shared, ui: &mut Ui, snap: &Snapshot, d: &Disk) {
         ui.horizontal(|ui| {
-            widgets::heading(ui, format!("ディスク {}", d.number));
+            widgets::term(ui, RichText::new(format!("ディスク {}", d.number)).size(theme::HEADING).strong(), "ディスク");
             ui.add_space(theme::GAP);
             ui.label(&d.friendly_name);
             ui.add_space(theme::GAP);
             ui.label(bus_name(d.bus));
             ui.add_space(theme::GAP);
-            ui.label(style_name(d.partition_style));
+            widgets::term(ui, RichText::new(style_name(d.partition_style)), "GPT と MBR");
             ui.add_space(theme::GAP);
             ui.monospace(units::size(d.size));
         });
@@ -140,8 +140,19 @@ impl Page {
 
     fn table(&mut self, ui: &mut Ui, id: impl std::hash::Hash + std::fmt::Debug, disk: Option<u32>, rows: &[Row]) {
         egui::Grid::new(id).num_columns(9).striped(true).spacing([16.0, 6.0]).min_col_width(64.0).show(ui, |ui| {
-            for h in ["文字", "ラベル", "FS", "総容量", "使用量", "空き", "使用率", "種類", "BitLocker"] {
-                ui.strong(h);
+            // 見出しと、用語集で引く言葉(初めての人向けに、略さずに書く)
+            for (h, w) in [
+                ("文字", "ドライブ文字"),
+                ("ラベル", "ラベル"),
+                ("形式", "ファイルシステム"),
+                ("総容量", "GiB・MiB"),
+                ("使用量", ""),
+                ("空き", ""),
+                ("使用率", "使用率"),
+                ("種類", ""),
+                ("暗号化", "BitLocker"),
+            ] {
+                widgets::term(ui, RichText::new(h).strong(), w);
             }
             ui.end_row();
             for r in rows {

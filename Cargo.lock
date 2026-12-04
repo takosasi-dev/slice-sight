@@ -2709,7 +2709,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "slicesight-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "egui_kittest",
@@ -2724,7 +2724,7 @@ dependencies = [
 
 [[package]]
 name = "slicesight-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2732,7 +2732,7 @@ dependencies = [
 
 [[package]]
 name = "slicesight-win"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "slicesight-core",

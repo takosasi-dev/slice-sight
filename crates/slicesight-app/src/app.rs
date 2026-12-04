@@ -2,9 +2,9 @@
 //! タブの中身は各モジュールの Page。Page は ui(見えている時)と tick(毎フレーム)を持つ。
 //! ストレージ情報の取得(更新)は WMI のスレッド(worker)に頼み、画面は止めない(画面設計書 §3)。
 
-use crate::theme;
+use crate::{theme, widgets};
 use crate::worker::{Pending, Worker};
-use crate::{analysis, cleanup_view, health, history_view, overview, partition, settings_view, store};
+use crate::{analysis, cleanup_view, guide, health, history_view, overview, partition, settings_view, store};
 use eframe::egui;
 use egui::{RichText, Ui};
 use slicesight_core::fake::FakeStorage;
@@ -97,6 +97,8 @@ pub struct Shared {
     pub demo: bool,
     /// 起動の時刻(UNIX 秒)。試験では固定する
     pub now_unix: i64,
+    /// true にすると、次のフレームで使い方の案内を開く(上の『使い方』・設定・初回の起動)
+    pub open_guide: bool,
 }
 
 impl Shared {
@@ -140,6 +142,8 @@ pub struct State {
     pub close_now: bool,
     /// 日本語フォントが無い(E-26)
     pub font_missing: bool,
+    /// 使い方の案内(開いている間だけ Some)
+    pub guide: Option<guide::Guide>,
 }
 
 impl State {
@@ -160,6 +164,7 @@ impl State {
             confirm_close: false,
             close_now: false,
             font_missing: false,
+            guide: None,
         }
     }
 
@@ -202,6 +207,7 @@ impl State {
             open_partition: None,
             demo: true,
             now_unix: 1_796_186_702,
+            open_guide: false,
         };
         State::new(sh)
     }
@@ -289,6 +295,13 @@ impl State {
         self.cleanup.tick(&mut self.sh, &ctx);
         self.partition.tick(&mut self.sh, &ctx);
         self.settings.tick(&mut self.sh, &ctx);
+        // 案内は操作の実行中には出さない(実行中の窓の邪魔をしない)
+        if self.sh.op_running {
+            self.guide = None;
+        } else if std::mem::take(&mut self.sh.open_guide) {
+            self.guide = Some(guide::Guide::default());
+            self.tab = Tab::Overview;
+        }
         if let Some(t) = self.sh.goto.take() {
             self.tab = t;
             if t == Tab::Overview {
@@ -299,6 +312,10 @@ impl State {
         egui::Panel::top("top").show(ui, |ui| self.top(ui));
         egui::Panel::bottom("status").show(ui, |ui| self.status(ui));
         egui::CentralPanel::default_margins().show(ui, |ui| {
+            if self.sh.settings.show_hints {
+                widgets::hint(ui, guide::hint(self.tab));
+                ui.add_space(theme::GAP);
+            }
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_min_size(egui::vec2(940.0, 0.0));
                 match self.tab {
@@ -313,6 +330,16 @@ impl State {
             });
         });
         self.dialogs(&ctx);
+        if let Some(g) = self.guide.as_mut() {
+            let (open, moved) = g.show(&ctx);
+            // ページに合わせてタブを移す(タブの帯と同じく、操作の実行中は移らない)
+            if moved && !self.sh.op_running && let Some(t) = g.tab() {
+                self.tab = t;
+            }
+            if !open {
+                self.guide = None;
+            }
+        }
     }
 
     fn keys(&mut self, ctx: &egui::Context) {
@@ -349,6 +376,9 @@ impl State {
                 let busy = self.loading.is_some();
                 if ui.add_enabled(!busy && !self.sh.op_running, egui::Button::new("更新")).on_hover_text("F5").clicked() {
                     self.start_refresh();
+                }
+                if ui.add_enabled(!self.sh.op_running, egui::Button::new("使い方")).on_hover_text("画面の見方と用語集").clicked() {
+                    self.sh.open_guide = true;
                 }
                 if busy {
                     ui.label("取得中");

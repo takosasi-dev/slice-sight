@@ -1,5 +1,5 @@
 //! 健康の判定(仕様書 §9.5)と判定の理由の文(画面設計書 §7。条件と1対1)。
-//! HealthStatus・OperationalStatus の番号と英語の名前の対応もここに置く(画面は英語のまま出す)。
+//! HealthStatus・OperationalStatus の番号と英語の名前の対応もここに置く。画面の HealthStatus は日本語に英語を添える(Windows の表示と突き合わせられるように)。
 //! 温度 0 は「取得できません」扱い(E-8)。TemperatureMax が 0・無しの時は温度の条件を使わない。
 
 use crate::model::{PhysicalDisk, Reliability};
@@ -23,6 +23,18 @@ pub fn health_status_name(v: u16) -> String {
         health::UNKNOWN => "Unknown".into(),
         n => n.to_string(),
     }
+}
+
+/// 画面に出す HealthStatus(日本語と英語の名前。知らない番号は数字のまま)
+pub fn health_status_text(v: u16) -> String {
+    let jp = match v {
+        health::HEALTHY => "正常",
+        health::WARNING => "注意",
+        health::UNHEALTHY => "異常",
+        health::UNKNOWN => "不明",
+        _ => return health_status_name(v),
+    };
+    format!("{jp} ({})", health_status_name(v))
 }
 
 /// MSFT_PhysicalDisk.OperationalStatus の1つの名前(この PC のクラス定義の ValueMap/Values を写した)。知らない番号は数字のまま
@@ -304,6 +316,8 @@ mod tests {
     fn status_names() {
         assert_eq!(health_status_name(0), "Healthy");
         assert_eq!(health_status_name(5), "Unknown");
+        assert_eq!(health_status_text(0), "正常 (Healthy)");
+        assert_eq!(health_status_text(9), "9");
         assert_eq!(operational_status_text(&[2]).as_deref(), Some("OK"));
         assert_eq!(operational_status_text(&[]), None);
         assert_eq!(operational_status_name(999), "999");
