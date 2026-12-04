@@ -296,9 +296,11 @@ impl State {
         self.partition.tick(&mut self.sh, &ctx);
         self.settings.tick(&mut self.sh, &ctx);
         // 案内は操作の実行中には出さない(実行中の窓の邪魔をしない)
+        // 実行中に頼まれた分は捨てる(終わった瞬間に開いて、結果の窓から概要へ飛ばないように)
+        let want = std::mem::take(&mut self.sh.open_guide);
         if self.sh.op_running {
             self.guide = None;
-        } else if std::mem::take(&mut self.sh.open_guide) {
+        } else if want {
             self.guide = Some(guide::Guide::default());
             self.tab = Tab::Overview;
         }

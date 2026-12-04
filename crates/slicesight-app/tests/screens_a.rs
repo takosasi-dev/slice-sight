@@ -10,13 +10,13 @@ use slicesight_core::storage::StorageError;
 #[test]
 fn a_screens() {
     isolate();
-    shoot("a-overview", BIG, || {
+    shoot("a-overview", [BIG[0], 880.0], || {
         let mut st = State::demo();
         st.tab = Tab::Overview;
         st
     });
     // 4台が収まる高さ
-    shoot("a-health", [BIG[0], 1000.0], || {
+    shoot("a-health", [BIG[0], 1080.0], || {
         let mut st = State::demo();
         st.tab = Tab::Health;
         // 良好(権限で拒否)・注意(見本は 83 %)・不明・警告の4つを並べる

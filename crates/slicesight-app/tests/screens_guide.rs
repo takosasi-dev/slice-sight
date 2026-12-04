@@ -54,6 +54,10 @@ fn guide_opens_moves_tabs_and_stays_shut_while_running() {
     let mut h = harness(st, false, BIG);
     h.run_steps(2);
     assert!(h.state().guide.is_none());
+    // 実行中に頼まれた分は、終わった後にも開かない
+    h.state_mut().sh.op_running = false;
+    h.run_steps(2);
+    assert!(h.state().guide.is_none());
 }
 
 #[test]
